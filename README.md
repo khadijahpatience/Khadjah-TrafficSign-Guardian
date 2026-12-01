@@ -1,4 +1,3 @@
-**Tier:** Tier 1  
 **Author:** Khadjah  
 **Course:** ITAI 1378 – Computer Vision & AI  
 **Midterm Blueprint**
@@ -6,73 +5,66 @@
 ---
 
 ## 📌 Project Overview
-Traffic signs provide critical information for safe driving, but humans and autonomous systems can miss or misinterpret them. This project builds a Tier 1 computer vision application that detects traffic signs by using a dataset to train the YOLOv8 model. OCR will then be applied to detected sign regions to extract readable text.
+
+Traffic Sign Guardian is a computer vision application that detects traffic signs in road images. I will start with a pretrained YOLOv8n model to test the detection pipeline, then fine-tune it on labeled traffic sign images from Kaggle. The application will use optical character recognition (OCR) to try to read visible text or numbers inside detected sign regions.
 
 ---
 
 ## 🎯 Problem Statement
-Drivers and autonomous systems rely on accurate traffic sign recognition to make safe decisions. Missed or misread signs can lead to accidents, tickets, and inconsistent driving behavior. Transportation agencies, car manufacturers, and drivers care because sign recognition directly affects safety and compliance.
+
+Drivers and camera-based systems can miss traffic signs when they are far away, partly blocked, or difficult to see in rain or darkness. This project explores how reliably a computer vision model can locate signs under different conditions. My experience with the InSync traffic detection system helped shape the idea.
 
 ---
 
 ## 💡 Solution Overview
-Traffic Sign Guardian uses a YOLOv8 model to detect traffic signs in images and produce a structured report listing sign types and counts. The system processes a road image, identifies sign locations, and outputs a readable summary of detected signs.
 
-**Flow:**  
-Image → YOLOv8 Detection → Extract Sign Labels → Traffic Sign Report
+The application will take a road image, draw a bounding box around each detected sign, and generate a report that lists detection classes, counts, and any text OCR can read.
+
+**System flow:** Road image → YOLOv8 detection → Sign crops → OCR → Annotated image and traffic sign report
 
 ---
 
 ## 🛠 Technical Approach
-- **Technique:** Object Detection  
-- **Model:** YOLOv8n (pretrained)  
-- **Framework:** Ultralytics YOLO + Python  
-- **Environment:** Google Colab (GPU enabled)  
-- **Why:** YOLOv8 is fast, accurate, and ideal for Tier 1 pretrained detection tasks.
 
-No training or fine‑tuning is required.
+- **Technique:** Object detection with OCR for visible sign text and numbers.
+- **Baseline:** Run COCO-pretrained YOLOv8n on sample road images. Stop sign is its only pretrained road-sign class.
+- **Fine-tuning:** Use the pretrained weights as a starting point and fine-tune on the Kaggle dataset’s labeled bounding boxes. This teaches the model to detect the sign categories in the project dataset.
+- **Tools:** Ultralytics YOLO, Python, OpenCV, and Tesseract OCR.
+- **Environment:** Google Colab with a GPU.
 
 ---
 
 ## 📂 Data Plan
-Tier 1 requires 
 
-Data sources:
-- A small set of **self‑collected road images**  
-- (https://www.kaggle.com/datasets/valentynsichkar/traffic-signs-dataset-in-yolo-format)
+- **Training source:** [Traffic Signs Dataset in YOLO Format on Kaggle](https://www.kaggle.com/datasets/valentynsichkar/traffic-signs-dataset-in-yolo-format)
+- **Local archive:** 741 JPG images with YOLO-format labels. Each label gives the object class and bounding-box coordinates.
+- **Archive classes:** Prohibitory, danger, mandatory, and other.
+- **Specific sign types:** Speed-limit and pedestrian-crossing signs would need more specific annotations to become separate detection classes. OCR will be tested separately for reading visible sign text or numbers.
+- **Evaluation:** Set aside labeled images before training. Use a small set of self-collected road images to test the workflow and document examples involving rain, darkness, distance, or partial obstruction.
 
-Dataset Size:
-- Approximately 900+ annotated traffic sign images.
-
-Classes:
-The dataset contains labeled traffic sign classes including
-- Stop Sign
-- Speed Limit Sign
-- Warning Sign
-- Pedestrian Crossing Sign
-- Turn Sign
-- Traffic Light
+See [the dataset notes](data/README.md) for more detail.
 
 ---
 
 ## 📏 Success Metrics
-**Primary Metric:**  
-- Correct detection of traffic signs in at least **80%** of test images.
 
-**Secondary Metric:**  
-- Inference time under **10 second** per image in Google Colab.
+| Metric | Target | How I will measure it |
+| --- | --- | --- |
+| Image-level detection success | At least 80% | On held-out images containing a labeled sign, count the percentage with at least one prediction that matches the labeled class and has at least 50% bounding-box overlap (IoU). |
+| Average inference time | Under 10 seconds per image | In Google Colab, time YOLOv8 inference on the held-out images after one warm-up run. Report OCR time separately if measured. |
+| mAP50, precision, and recall | At least 70% each | Evaluate on the held-out labeled images and report these alongside the image-level result. |
 
 ---
 
 ## 🗓 Milestone Plan
 
-| Phase | Goal | Milestone |
-|------|------|-----------|
-| 🧭 Blueprint | Plan approved | Midterm submitted |
-| 🔌 First Working Demo | YOLOv8 detects objects | Demo runs on sample images |
-| 🛠 Make It Yours | Add sign‑report logic | System works on your images |
-| 📈 Improve & Measure | Test on multiple images | Accuracy + failure cases recorded |
-| 🎥 Package & Present | Final demo + README | Final submitted |
+| Phase | Week | Goal | Milestone |
+| --- | --- | --- | --- |
+| Blueprint | Week 10 | Define the problem, dataset, model plan, and targets. | Submit the midterm proposal and set up the GitHub repository. |
+| First Working Demo | Week 11 | Run the pretrained stop-sign baseline on sample road images. | Produce an annotated output image from a real input. |
+| Make It Yours | Weeks 12–13 | Fine-tune YOLOv8 on the Kaggle dataset and add OCR and reporting. | Run the custom detector and produce a traffic sign report. |
+| Improve and Measure | Week 14 | Evaluate on held-out images and review missed detections. | Record detection results, inference time, and failure examples. |
+| Package and Present | Week 15 | Prepare the notebook, README, demo video, and final slides. | Submit the final proof of concept. |
 
 ---
 
@@ -85,5 +77,16 @@ The dataset contains labeled traffic sign classes including
 **Plan B:** Collect clearer images or adjust confidence threshold.
 
 
+**Risk 1:** The dataset’s broad labels may not distinguish specific sign types.  
+**Plan B:** Report the four available categories. If time permits, add finer labels for a small subset of signs and evaluate those separately.
 
+**Risk 2:** Low light, rain, distance, or partial obstruction may cause missed detections.  
+**Plan B:** Review failures on the validation set and test whether a different confidence threshold improves detection without adding too many false positives. Record the remaining failures in the demo.
+
+**Risk 3:** OCR may struggle with small or blurry sign text.  
+**Plan B:** Compare OCR on the original crop with an enlarged, contrast-adjusted crop. Flag unreadable text in the report.
+
+## Midterm Proposal
+
+[View the Blueprint slides](docs/proposal.pdf).
 
