@@ -1,6 +1,6 @@
 **Author:** Khadijah Patience  
 **Course:** ITAI 1378 – Computer Vision & AI  
-**Tier 1
+**Tier 1**
 
 ---
 
