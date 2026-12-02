@@ -1,46 +1,46 @@
-**Author:** Khadjah  
+**Author:** Khadijah Patience  
 **Course:** ITAI 1378 – Computer Vision & AI  
-**Midterm Blueprint**
+**Tier 1
 
 ---
 
 ## 📌 Project Overview
 
-Traffic Sign Guardian is a computer vision application that detects traffic signs in road images. I will start with a pretrained YOLOv8n model to test the detection pipeline, then fine-tune it on labeled traffic sign images from Kaggle. The application will use optical character recognition (OCR) to try to read visible text or numbers inside detected sign regions.
+Traffic Sign Guardian recognizes German traffic signs from cropped images. The model uses the shape, edges, and colors of a sign to predict one of 43 named sign classes.
 
 ---
 
 ## 🎯 Problem Statement
 
-Drivers and camera-based systems can miss traffic signs when they are far away, partly blocked, or difficult to see in rain or darkness. This project explores how reliably a computer vision model can locate signs under different conditions. My experience with the InSync traffic detection system helped shape the idea.
+Traffic signs can be hard to recognize when they are far away, blurry, or poorly lit. My experience with the InSync traffic detection system helped shape this idea. For the final build, I focused on identifying the sign type once a crop is available.
 
 ---
 
 ## 💡 Solution Overview
 
-The application will take a road image, draw a bounding box around each detected sign, and generate a report that lists detection classes, counts, and any text OCR can read.
+The application takes a cropped image containing one traffic sign and returns its predicted sign name. The original Blueprint proposed locating signs in full road images with YOLO and reading them with OCR. I switched to crop classification because the new dataset provides individual sign images and class labels.
 
-**System flow:** Road image → YOLOv8 detection → Sign crops → OCR → Annotated image and traffic sign report
+**System flow:** Cropped sign image → Resize to 32 × 32 pixels → Extract edge and color features → Classify the sign → Display the predicted sign name
 
 ---
 
 ## 🛠 Technical Approach
 
-- **Technique:** Object detection with OCR for visible sign text and numbers.
-- **Baseline:** Run COCO-pretrained YOLOv8n on sample road images. Stop sign is its only pretrained road-sign class.
-- **Fine-tuning:** Use the pretrained weights as a starting point and fine-tune on the Kaggle dataset’s labeled bounding boxes. This teaches the model to detect the sign categories in the project dataset.
-- **Tools:** Ultralytics YOLO, Python, OpenCV, and Tesseract OCR.
-- **Environment:** Google Colab with a GPU.
+- **Technique:** Multiclass image classification.
+- **Features:** Edge-direction histograms describe the sign’s shape and symbols. Pooled RGB values capture color cues such as a red border.
+- **Model:** A ridge classifier learns a score for each of the 43 classes and returns the class with the highest score.
+- **Training:** Fit the model on the training split, choose the regularization setting on the validation split, and measure final performance on the test split.
+- **Tools:** Python, NumPy, and Pillow. The notebook can run on CPU in Google Colab.
 
 ---
 
 ## 📂 Data Plan
 
-- **Training source:** [Traffic Signs Dataset in YOLO Format on Kaggle](https://www.kaggle.com/datasets/valentynsichkar/traffic-signs-dataset-in-yolo-format)
-- **Local archive:** 741 JPG images with YOLO-format labels. Each label gives the object class and bounding-box coordinates.
-- **Archive classes:** Prohibitory, danger, mandatory, and other.
-- **Specific sign types:** Speed-limit and pedestrian-crossing signs would need more specific annotations to become separate detection classes. OCR will be tested separately for reading visible sign text or numbers.
-- **Evaluation:** Set aside labeled images before training. Use a small set of self-collected road images to test the workflow and document examples involving rain, darkness, distance, or partial obstruction.
+- **Training source:** [German Traffic Sign Dataset on Kaggle](https://www.kaggle.com/datasets/harbhajansingh21/german-traffic-sign-dataset)
+- **Local archive:** `train.p`, `valid.p`, `test.p`, and `signname.csv`.
+- **Image format:** 32 × 32 RGB crops, each labeled with one of 43 sign classes.
+- **Dataset splits:** 34,799 training images, 4,410 validation images, and 12,630 test images.
+- **Example classes:** Speed limit (30 km/h), stop, slippery road, and wild animals crossing.
 
 See [the dataset notes](data/README.md) for more detail.
 
@@ -48,11 +48,13 @@ See [the dataset notes](data/README.md) for more detail.
 
 ## 📏 Success Metrics
 
-| Metric | Target | How I will measure it |
+| Metric | Target or comparison | Measured result |
 | --- | --- | --- |
-| Image-level detection success | At least 80% | On held-out images containing a labeled sign, count the percentage with at least one prediction that matches the labeled class and has at least 50% bounding-box overlap (IoU). |
-| Average inference time | Under 10 seconds per image | In Google Colab, time YOLOv8 inference on the held-out images after one warm-up run. Report OCR time separately if measured. |
-| mAP50, precision, and recall | At least 70% each | Evaluate on the held-out labeled images and report these alongside the image-level result. |
+| Top-1 crop classification accuracy | Use 80% as a reference from the Blueprint. The original 80% target measured image-level detection. | **84.29%** on 12,630 held-out crops |
+| Macro recall | Average recall across all 43 classes, giving each class equal weight. | **74.71%** |
+| Mean prediction time | The original goal was under 10 seconds per image in Colab. The new benchmark used a local CPU and excluded file loading. | **0.73 ms per crop** over 100 warmed-up predictions |
+
+The switch to crop classification changed what the project measures. Bounding-box mAP and the original detection metrics do not apply to this build. See [the measured results](results/metrics.json) for the full numbers.
 
 ---
 
@@ -60,33 +62,31 @@ See [the dataset notes](data/README.md) for more detail.
 
 | Phase | Week | Goal | Milestone |
 | --- | --- | --- | --- |
-| Blueprint | Week 10 | Define the problem, dataset, model plan, and targets. | Submit the midterm proposal and set up the GitHub repository. |
-| First Working Demo | Week 11 | Run the pretrained stop-sign baseline on sample road images. | Produce an annotated output image from a real input. |
-| Make It Yours | Weeks 12–13 | Fine-tune YOLOv8 on the Kaggle dataset and add OCR and reporting. | Run the custom detector and produce a traffic sign report. |
-| Improve and Measure | Week 14 | Evaluate on held-out images and review missed detections. | Record detection results, inference time, and failure examples. |
-| Package and Present | Week 15 | Prepare the notebook, README, demo video, and final slides. | Submit the final proof of concept. |
+| Blueprint | Week 10 | Define the traffic-sign problem, initial model plan, and targets. | Prepare the midterm proposal and GitHub repository. |
+| First Working Demo | Week 11 | Test the initial YOLO pipeline on a sample road image. | Inspect the baseline output and identify which sign types it can report. |
+| Make It Yours | Weeks 12–13 | Switch to the German Traffic Sign dataset and train a crop classifier. | Return a named sign class from a real crop. |
+| Improve and Measure | Week 14 | Select the model on validation data and evaluate it on the held-out test split. | Record accuracy, macro recall, prediction time, and a real failure. |
+| Package and Present | Week 15 | Prepare the code, notebook, results, slides, and demo. | Submit the final proof of concept. |
 
 ---
 
 ## ⚠️ Risks & Plan B
 
-**Risk 1:** YOLOv8 may mislabel certain traffic signs.  
-**Plan B:** Filter detections by keywords (“stop”, “sign”, “traffic”) to improve report accuracy.
+**Risk 1:** Signs with similar shapes and colors can be confused. The model classified one slippery-road sign as wild animals crossing.  
+**Plan B:** Inspect the confusion matrix for recurring mistakes and compare the current model with a small convolutional network.
 
-**Risk 2:** Some images may have poor lighting or occlusion.  
-**Plan B:** Collect clearer images or adjust confidence threshold.
+**Risk 2:** Dark or blurry crops can hide the symbol inside the sign.  
+**Plan B:** Test on more difficult crops and compare results across lighting and image quality.
 
+**Risk 3:** The classifier expects a crop containing one sign.  
+**Plan B:** Add a separate sign detector trained on labeled road scenes if the project expands to full-image input.
 
-**Risk 1:** The dataset’s broad labels may not distinguish specific sign types.  
-**Plan B:** Report the four available categories. If time permits, add finer labels for a small subset of signs and evaluate those separately.
-
-**Risk 2:** Low light, rain, distance, or partial obstruction may cause missed detections.  
-**Plan B:** Review failures on the validation set and test whether a different confidence threshold improves detection without adding too many false positives. Record the remaining failures in the demo.
-
-**Risk 3:** OCR may struggle with small or blurry sign text.  
-**Plan B:** Compare OCR on the original crop with an enlarged, contrast-adjusted crop. Flag unreadable text in the report.
+---
 
 ## Midterm Proposal
 
-[View the Blueprint slides](docs/proposal.pdf).
+[View the original Blueprint slides](docs/proposal.pdf).
+
+[View the final presentation](docs/presentation.pdf) · [Open the Colab notebook](notebooks/TrafficSignGuardian_GTSRB.ipynb) · [Read the demo outline](docs/demo_outline.md)
+
 
