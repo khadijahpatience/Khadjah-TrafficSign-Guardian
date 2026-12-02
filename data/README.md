@@ -2,3 +2,7 @@
 
 [Kaggle download](https://www.kaggle.com/datasets/harbhajansingh21/german-traffic-sign-dataset)
 
+📌 The RGB images are 32 × 32 pixels and correspond to 43 named classes. The source splits are used as supplied. The classifier uses the image and class label. 
+
+[Official GTSRB benchmark](https://benchmark.ini.rub.de/gtsrb_dataset.html)
+
